@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# iQOO Z10x OriginOS 6 Flagship Unlock - post-mount hook
+# iQOO Z10x / vivo T4x OriginOS 6 Flagship Unlock - post-mount hook
 # Runs after KernelSU / Hybrid Mount has mounted the module's /vendor/etc/vivo_config.ini
 # and before zygote / system_server / SystemUI start.
 #

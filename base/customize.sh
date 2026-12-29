@@ -1,6 +1,7 @@
 #!/system/bin/sh
-# iQOO Z10x Global (I2404 / PD2445F_EX) OriginOS 6 Flagship Unlock
-# KernelSU installer - v1.0.0
+# iQOO Z10x Global / vivo T4x 5G (I2404 / V2437 / PD2445F_EX / PD2445DF_EX)
+# OriginOS 6 Flagship Unlock
+# KernelSU installer - v1.0.1
 # Ported from PhanTichROM's iQOO Z9 Turbo OriginOS 6 Flagship Unlock v1.0.6
 
 STOCK_SHA256="e2a00461572e5dbcbdead0be8ba743843881c865b402500c015975ea219d4309"
@@ -18,21 +19,21 @@ if [ -f /data/adb/modules/block_vivo_ota/real-version ]; then
 fi
 
 ui_print "=============================================================="
-ui_print " iQOO Z10x OriginOS 6 Flagship Unlock v1.0.0"
-ui_print " Target: I2404 / PD2445F_EX (OriginOS 6 Global)"
+ui_print " iQOO Z10x / vivo T4x 5G OriginOS 6 Flagship Unlock v1.0.1"
+ui_print " Target: Z10x / T4x (PD2445F_EX / PD2445DF_EX, OriginOS 6 Global)"
 ui_print "=============================================================="
 ui_print "- Device model : ${MODEL_VIVO:-$MODEL_BBK} (${MODEL_BBK})"
 ui_print "- Firmware     : ${ROM_VER:-unknown}${REAL_VER:+ (real: $REAL_VER)}"
 
 DEVICE_OK=0
 case "$MODEL_BBK" in
-  PD2445F_EX|PD2445BF_EX|PD2445_EX) DEVICE_OK=1 ;;
+  PD2445F_EX|PD2445DF_EX|PD2445BF_EX|PD2445_EX) DEVICE_OK=1 ;;
 esac
 case "$MODEL_VIVO" in
-  PD2445F_EX|PD2445BF_EX|PD2445_EX) DEVICE_OK=1 ;;
+  PD2445F_EX|PD2445DF_EX|PD2445BF_EX|PD2445_EX) DEVICE_OK=1 ;;
 esac
 if [ "$DEVICE_OK" -ne 1 ]; then
-  abort "! This module is only for iQOO Z10x (I2404 / PD2445F_EX). Aborting."
+  abort "! This module is only for iQOO Z10x (I2404) / vivo T4x 5G (V2437) (PD2445F_EX / PD2445DF_EX). Aborting."
 fi
 
 if [ ! -f "$LIVE_INI" ]; then

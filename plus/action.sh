@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# iQOO Z10x OriginOS 6 Flagship Unlock (Plus) - KernelSU Action button
+# iQOO Z10x / vivo T4x OriginOS 6 Flagship Unlock (Plus) - KernelSU Action button
 # Read-only status report: mounted INI overlay, unlocks, system props, configstore HAL.
 # The INI itself is re-read by post-mount.sh at boot; a running Android caches feature
 # flags in zygote/app processes, so changes only fully apply after a reboot.
@@ -16,7 +16,7 @@ REAL_VER="$(cat /data/adb/modules/block_vivo_ota/real-version 2>/dev/null)"
 MOD_VER="$(grep '^version=' "$MODDIR/module.prop" 2>/dev/null | cut -d= -f2-)"
 
 echo "=============================================================="
-echo " iQOO Z10x OriginOS 6 Flagship Unlock (Plus) - Status"
+echo " iQOO Z10x / vivo T4x OriginOS 6 Flagship Unlock (Plus) - Status"
 echo "=============================================================="
 echo "Model    : $(getprop ro.vivo.product.model) / $(getprop ro.product.model.bbk)"
 echo "Firmware : $(getprop ro.vivo.default.version)${REAL_VER:+ (real: $REAL_VER)}"
