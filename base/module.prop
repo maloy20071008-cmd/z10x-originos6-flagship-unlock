@@ -1,6 +1,0 @@
-id=z10x_originos6_flagship_unlock
-name=iQOO Z10x / vivo T4x OriginOS 6 Flagship Unlock
-version=v1.0.1
-versionCode=101
-author=Void (port of PhanTichROM Z9 Turbo v1.0.6)
-description=Systemless flagship unlock for iQOO Z10x Global (I2404) / vivo T4x 5G (V2437) (PD2445F_EX / PD2445DF_EX, OriginOS 6). 6 props + vivo_config.ini unlock (SpaceSystem version=3 level=1 lite=0, VehicleMovement support_auto=true) + safe post-mount configstore reload. Installer checks the Z10x/T4x model and patches from the live INI on unknown builds.
