@@ -1,6 +1,6 @@
 id=z10x_originos6_flagship_unlock
 name=iQOO Z10x / vivo T4x OriginOS 6 Flagship Unlock
-version=v2.0.0
-versionCode=200
+version=v2.1.0
+versionCode=210
 author=Void (port of PhanTichROM Z9 Turbo v1.0.6)
-description=Single optimized systemless flagship unlock for iQOO Z10x Global (I2404) / vivo T4x 5G (V2437) (PD2445F_EX / PD2445DF_EX, OriginOS 6). 6 props + optimized vivo_config.ini: SpaceSystem v3/level=1/lite=0 with launcher dynamic blur off, VehicleMovement support_auto, Monster Mode (iQOO) / Boost Mode (vivo T4x), immersive.v2, HiBoard upslide; heavy realtime/glass/motion/window-deform blur extras disabled; smartkeybacktap stripped; safe post-mount configstore reload + Action status.
+description=Single optimized systemless flagship unlock for iQOO Z10x Global (I2404) / CN (V2445A / PD2445) / vivo T4x 5G (V2437) (PD2445F_EX / PD2445DF_EX, OriginOS 6). 6 props + optimized vivo_config.ini: SpaceSystem v3/level=1/lite=0 with launcher dynamic blur off, VehicleMovement support_auto, Monster Mode (iQOO) / Boost Mode (vivo T4x), immersive.v2, HiBoard upslide; heavy realtime/glass/motion/window-deform blur extras disabled; smartkeybacktap stripped; safe post-mount configstore reload + Action status.

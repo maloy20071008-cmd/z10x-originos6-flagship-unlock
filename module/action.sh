@@ -16,16 +16,24 @@ REAL_VER="$(cat /data/adb/modules/block_vivo_ota/real-version 2>/dev/null)"
 MOD_VER="$(grep '^version=' "$MODDIR/module.prop" 2>/dev/null | cut -d= -f2-)"
 MODEL_VIVO="$(getprop ro.vivo.product.model)"
 MODEL_BBK="$(getprop ro.product.model.bbk)"
+MODEL_STD="$(getprop ro.product.model)"
+MODEL_DEVICE="$(getprop ro.product.device)"
+
+REGION="Global"
+case " $MODEL_BBK $MODEL_VIVO $MODEL_STD $MODEL_DEVICE " in
+  *" V2445A "*|*" PD2445 "*|*" PD2445M "*|*" PD2445I "*) REGION="CN" ;;
+esac
 
 MODE_NAME="Monster Mode (iQOO Z10x)"
-case " $MODEL_BBK $MODEL_VIVO " in
+case " $MODEL_BBK $MODEL_VIVO $MODEL_STD $MODEL_DEVICE " in
   *" PD2445DF_EX "*) MODE_NAME="Boost Mode (vivo T4x 5G)" ;;
 esac
 
 echo "=============================================================="
-echo " iQOO Z10x / vivo T4x OriginOS 6 Flagship Unlock - Status"
+echo " iQOO Z10x (Global/CN) / vivo T4x OriginOS 6 Flagship Unlock - Status"
 echo "=============================================================="
-echo "Model    : ${MODEL_VIVO:-$MODEL_BBK} / ${MODEL_BBK}"
+echo "Model    : ${MODEL_STD:-?} (bbk=${MODEL_BBK:-?} vivo=${MODEL_VIVO:-?})"
+echo "Region   : ${REGION}"
 echo "Firmware : $(getprop ro.vivo.default.version)${REAL_VER:+ (real: $REAL_VER)}"
 echo "Module   : ${MOD_VER:-unknown}"
 echo "Mode name: ${MODE_NAME}  (iQOO = Monster Mode / vivo = Boost Mode)"

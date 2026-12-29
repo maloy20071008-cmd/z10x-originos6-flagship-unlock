@@ -1,7 +1,7 @@
 #!/system/bin/sh
-# iQOO Z10x Global / vivo T4x 5G (I2404 / V2437 / PD2445F_EX / PD2445DF_EX)
+# iQOO Z10x Global / CN / vivo T4x 5G (I2404 / V2445A / V2437 / PD2445F_EX / PD2445DF_EX / PD2445)
 # OriginOS 6 Flagship Unlock - single optimized build
-# KernelSU installer - v2.0.0
+# KernelSU installer - v2.1.0
 # Ported from PhanTichROM's iQOO Z9 Turbo OriginOS 6 Flagship Unlock v1.0.6
 #
 # Core unlock:
@@ -29,35 +29,42 @@ TARGET_INI="$MODPATH/system/vendor/etc/vivo_config.ini"
 
 MODEL_BBK="$(getprop ro.product.model.bbk)"
 MODEL_VIVO="$(getprop ro.vivo.product.model)"
+MODEL_STD="$(getprop ro.product.model)"
+MODEL_DEVICE="$(getprop ro.product.device)"
 ROM_VER="$(getprop ro.vivo.default.version)"
 REAL_VER=""
 if [ -f /data/adb/modules/block_vivo_ota/real-version ]; then
   REAL_VER="$(cat /data/adb/modules/block_vivo_ota/real-version 2>/dev/null)"
 fi
 
+REGION="Global"
+case " $MODEL_BBK $MODEL_VIVO $MODEL_STD $MODEL_DEVICE " in
+  *" V2445A "*|*" PD2445 "*|*" PD2445M "*|*" PD2445I "*) REGION="CN" ;;
+esac
+
 MODE_NAME="Monster Mode"
-case " $MODEL_BBK $MODEL_VIVO " in
+case " $MODEL_BBK $MODEL_VIVO $MODEL_STD $MODEL_DEVICE " in
   *" PD2445DF_EX "*) MODE_NAME="Boost Mode" ;;
 esac
 
 ui_print "=============================================================="
-ui_print " iQOO Z10x / vivo T4x 5G OriginOS 6 Flagship Unlock v2.0.0"
-ui_print " Target: Z10x / T4x (PD2445F_EX / PD2445DF_EX, OriginOS 6 Global)"
+ui_print " iQOO Z10x (Global/CN) / vivo T4x 5G OriginOS 6 Flagship Unlock v2.1.0"
+ui_print " Target: Z10x Global (I2404) / Z10x CN (V2445A) / T4x 5G (V2437)"
 ui_print " Single optimized build - iQOO Monster Mode / vivo Boost Mode"
 ui_print "=============================================================="
-ui_print "- Device model : ${MODEL_VIVO:-$MODEL_BBK} (${MODEL_BBK})"
+ui_print "- Device model : ${MODEL_STD:-${MODEL_VIVO:-$MODEL_BBK}} (${MODEL_BBK:-$MODEL_VIVO})"
+ui_print "- Region       : ${REGION}"
 ui_print "- Firmware     : ${ROM_VER:-unknown}${REAL_VER:+ (real: $REAL_VER)}"
 ui_print "- Mode branding: ${MODE_NAME} detected (iQOO = Monster Mode / vivo = Boost Mode)"
 
 DEVICE_OK=0
-case "$MODEL_BBK" in
-  PD2445F_EX|PD2445DF_EX|PD2445BF_EX|PD2445_EX) DEVICE_OK=1 ;;
-esac
-case "$MODEL_VIVO" in
-  PD2445F_EX|PD2445DF_EX|PD2445BF_EX|PD2445_EX) DEVICE_OK=1 ;;
+case " $MODEL_BBK $MODEL_VIVO $MODEL_STD " in
+  *" PD2445F_EX "*|*" PD2445DF_EX "*|*" PD2445BF_EX "*|*" PD2445_EX "*|\
+  *" I2404 "*|*" V2437 "*|*" PD2445 "*|*" PD2445M "*|*" PD2445I "*|*" V2445A "*)
+    DEVICE_OK=1 ;;
 esac
 if [ "$DEVICE_OK" -ne 1 ]; then
-  abort "! This module is only for iQOO Z10x (I2404) / vivo T4x 5G (V2437) (PD2445F_EX / PD2445DF_EX). Aborting."
+  abort "! This module is only for iQOO Z10x (I2404 / V2445A) / vivo T4x 5G (V2437) (PD2445F_EX / PD2445DF_EX / PD2445 CN). Aborting."
 fi
 
 if [ ! -f "$LIVE_INI" ]; then
