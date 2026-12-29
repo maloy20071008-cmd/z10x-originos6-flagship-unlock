@@ -1,0 +1,6 @@
+id=z10x_originos6_flagship_unlock
+name=iQOO Z10x OriginOS 6 Flagship Unlock (Plus)
+version=v1.1.0-plus
+versionCode=110
+author=Void (port of PhanTichROM Z9 Turbo v1.0.6)
+description=OPTIONAL Plus variant (flashes over v1.0.0, same module id). Base 6 props + SpaceSystem/VehicleMovement unlock + safe configstore reload, PLUS Z9-stock UI/feature sections: windowdeformblur support_blur=1, realtimeblur, vglasseffect, motionblur, immersive.v2 vivo-support=1, upslide.back.hiboard, monstermode. Includes action.sh status button.

@@ -1,0 +1,188 @@
+#!/system/bin/sh
+# iQOO Z10x Global (I2404 / PD2445F_EX) OriginOS 6 Flagship Unlock
+# KernelSU installer - v1.0.0
+# Ported from PhanTichROM's iQOO Z9 Turbo OriginOS 6 Flagship Unlock v1.0.6
+
+STOCK_SHA256="e2a00461572e5dbcbdead0be8ba743843881c865b402500c015975ea219d4309"
+TARGET_BUILD="PD2445F_EX_A_16.1.20.1.W30.V000L1"
+
+LIVE_INI="/vendor/etc/vivo_config.ini"
+TARGET_INI="$MODPATH/system/vendor/etc/vivo_config.ini"
+
+MODEL_BBK="$(getprop ro.product.model.bbk)"
+MODEL_VIVO="$(getprop ro.vivo.product.model)"
+ROM_VER="$(getprop ro.vivo.default.version)"
+REAL_VER=""
+if [ -f /data/adb/modules/block_vivo_ota/real-version ]; then
+  REAL_VER="$(cat /data/adb/modules/block_vivo_ota/real-version 2>/dev/null)"
+fi
+
+ui_print "=============================================================="
+ui_print " iQOO Z10x OriginOS 6 Flagship Unlock v1.0.0"
+ui_print " Target: I2404 / PD2445F_EX (OriginOS 6 Global)"
+ui_print "=============================================================="
+ui_print "- Device model : ${MODEL_VIVO:-$MODEL_BBK} (${MODEL_BBK})"
+ui_print "- Firmware     : ${ROM_VER:-unknown}${REAL_VER:+ (real: $REAL_VER)}"
+
+DEVICE_OK=0
+case "$MODEL_BBK" in
+  PD2445F_EX|PD2445BF_EX|PD2445_EX) DEVICE_OK=1 ;;
+esac
+case "$MODEL_VIVO" in
+  PD2445F_EX|PD2445BF_EX|PD2445_EX) DEVICE_OK=1 ;;
+esac
+if [ "$DEVICE_OK" -ne 1 ]; then
+  abort "! This module is only for iQOO Z10x (I2404 / PD2445F_EX). Aborting."
+fi
+
+if [ ! -f "$LIVE_INI" ]; then
+  abort "! $LIVE_INI not found on device. Aborting."
+fi
+
+LIVE_SHA="$(sha256sum "$LIVE_INI" 2>/dev/null | awk '{print $1}')"
+ui_print "- Live INI SHA : ${LIVE_SHA:-unknown}"
+
+# Patch the live vivo_config.ini without touching any hardware-specific section/keys.
+# Same unlock as the Z9 Turbo module:
+# - [vivo.software.spacesystem]      version=3, level=1, lite=0  (insert if absent)
+# - [vivo.software.vehiclemovement]  support_auto=true          (preserve support_color etc.)
+# - [vivo.software.smartkeybacktap]  drop the section if present
+patch_ini() {
+  awk '
+    function trim(s) {
+      sub(/^[ \t\r]+/, "", s)
+      sub(/[ \t\r]+$/, "", s)
+      return s
+    }
+    function close_section() {
+      if (sec == "[vivo.software.spacesystem]") {
+        if (!sp_ver)   print "version=3"
+        if (!sp_level) print "level=1"
+        if (!sp_lite)  print "lite=0"
+      } else if (sec == "[vivo.software.vehiclemovement]") {
+        if (!vm_auto) print "support_auto=true"
+      }
+    }
+    {
+      raw = $0
+      t = trim(raw)
+      if (t ~ /^\[.*\]$/) {
+        close_section()
+        sec = t
+        sp_ver = 0; sp_level = 0; sp_lite = 0
+        vm_auto = 0
+        if (sec == "[vivo.software.spacesystem]")     sp_seen = 1
+        if (sec == "[vivo.software.vehiclemovement]") vm_seen = 1
+        if (sec == "[vivo.software.smartkeybacktap]") {
+          sk_skip = 1
+          next
+        }
+        sk_skip = 0
+        print raw
+        next
+      }
+      if (sk_skip) next
+      eq = index(raw, "=")
+      key = (eq > 0) ? trim(substr(raw, 1, eq - 1)) : ""
+      if (sec == "[vivo.software.spacesystem]") {
+        if (key == "version") { print "version=3"; sp_ver = 1; next }
+        if (key == "level")   { print "level=1";   sp_level = 1; next }
+        if (key == "lite")    { print "lite=0";    sp_lite = 1; next }
+      } else if (sec == "[vivo.software.vehiclemovement]") {
+        if (key == "support_auto") { print "support_auto=true"; vm_auto = 1; next }
+      }
+      print raw
+    }
+    END {
+      close_section()
+      if (!sp_seen) {
+        print ""
+        print "[vivo.software.spacesystem]"
+        print "version=3"
+        print "level=1"
+        print "lite=0"
+      }
+      if (!vm_seen) {
+        print ""
+        print "[vivo.software.vehiclemovement]"
+        print "support_auto=true"
+      }
+    }
+  ' "$1" > "$2"
+}
+
+verify_ini() {
+  awk '
+    function trim(s) {
+      sub(/^[ \t\r]+/, "", s)
+      sub(/[ \t\r]+$/, "", s)
+      return s
+    }
+    {
+      t = trim($0)
+      if (t ~ /^\[.*\]$/) {
+        sec = t
+        if (sec == "[vivo.software.smartkeybacktap]") sk = 1
+        next
+      }
+      eq = index(t, "=")
+      if (!eq) next
+      k = trim(substr(t, 1, eq - 1))
+      v = trim(substr(t, eq + 1))
+      if (sec == "[vivo.software.spacesystem]" && k == "version" && v == "3") spver = 1
+      if (sec == "[vivo.software.spacesystem]" && k == "level"   && v == "1") splvl = 1
+      if (sec == "[vivo.software.spacesystem]" && k == "lite"    && v == "0") splite = 1
+      if (sec == "[vivo.software.vehiclemovement]" && k == "support_auto" && v == "true") vmauto = 1
+    }
+    END {
+      if (spver && splvl && splite && vmauto && !sk) exit 0
+      exit 1
+    }
+  ' "$1"
+}
+
+mkdir -p "$MODPATH/system/vendor/etc"
+
+if [ "$LIVE_SHA" = "$STOCK_SHA256" ] && [ -s "$TARGET_INI" ]; then
+  ui_print "- Matched stock $TARGET_BUILD INI: using pre-patched vivo_config.ini."
+else
+  ui_print "- Live INI differs from the known stock build; patching it in place..."
+  TMP_INI="$MODPATH/vivo_config.ini.tmp"
+  if ! patch_ini "$LIVE_INI" "$TMP_INI"; then
+    rm -f "$TMP_INI"
+    abort "! Failed to patch vivo_config.ini. Aborting."
+  fi
+  if [ ! -s "$TMP_INI" ]; then
+    rm -f "$TMP_INI"
+    abort "! Patched vivo_config.ini is empty. Aborting."
+  fi
+  mv -f "$TMP_INI" "$TARGET_INI" || abort "! Could not write $TARGET_INI. Aborting."
+  ui_print "- Dynamic patch complete (all hardware sections preserved)."
+fi
+
+verify_ini "$TARGET_INI" || abort "! Patched vivo_config.ini failed verification. Aborting."
+ui_print "- INI verified: SpaceSystem v3/level=1/lite=0, VehicleMovement auto."
+
+# Exact stock ownership, permissions, and SELinux context.
+set_perm_recursive "$MODPATH/system/vendor/etc" 0 0 0755 0644 u:object_r:vendor_configs_file:s0
+set_perm "$TARGET_INI" 0 0 0644 u:object_r:vendor_configs_file:s0
+set_perm "$MODPATH/post-mount.sh" 0 0 0755
+set_perm "$MODPATH/customize.sh" 0 0 0755
+
+META_OK=0
+for m in hybrid_mount meta-hybrid_mount meta-magic_mount magic_mount mountify; do
+  if [ -d "/data/adb/modules/$m" ]; then
+    META_OK=1
+    break
+  fi
+done
+if [ "$META_OK" -ne 1 ]; then
+  ui_print "! No known KernelSU meta-module (Hybrid Mount / Magic Mount) found."
+  ui_print "! system.prop tweaks will apply, but vivo_config.ini needs a meta-module to mount."
+fi
+
+ui_print "- Queued 6 systemless props in system.prop"
+ui_print "- SpaceSystem: version=3, level=1, lite=0"
+ui_print "- VehicleMovement: support_auto=true (support_color untouched)"
+ui_print "- post-mount.sh will refresh the configstore HAL before zygote on boot"
+ui_print "- Reboot (or a soft reboot that re-runs post-mount) to apply."
